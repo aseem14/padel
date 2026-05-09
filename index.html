@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padel Academy — Learn the Rules</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --card2: #1a2235;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --gold: #fbbf24;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e293b;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo { font-size: 1.4rem; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+  .logo span { color: var(--text); }
+
+  .xp-bar-wrap { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 320px; margin: 0 20px; }
+  .xp-label { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+  .xp-track { flex: 1; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width 0.6s ease; }
+  .level-badge { background: var(--accent2); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+
+  .stats { display: flex; gap: 14px; align-items: center; }
+  .stat { display: flex; flex-direction: column; align-items: center; }
+  .stat-val { font-size: 1rem; font-weight: 700; color: var(--gold); }
+  .stat-key { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; min-height: calc(100vh - 57px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar-title { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 8px 16px 4px; }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    width: 100%;
+    text-align: left;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-btn:hover { background: var(--card2); color: var(--text); }
+  .nav-btn.active { background: var(--card2); color: var(--accent); border-left-color: var(--accent); }
+  .nav-btn .nav-icon { font-size: 1.1rem; width: 22px; text-align: center; }
+  .nav-btn .badge { margin-left: auto; background: var(--accent); color: #000; font-size: 0.6rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+  .nav-btn .new-badge { margin-left: auto; background: var(--green); color: #000; font-size: 0.6rem; font-weight: 700; padding: 1px 5px; border-radius: 99px; }
+  .nav-btn .lock { margin-left: auto; font-size: 0.85rem; }
+  .nav-btn.locked { opacity: 0.5; cursor: not-allowed; }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 24px; overflow-y: auto; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--green); color: #000;
+    padding: 10px 18px; border-radius: 8px;
+    font-weight: 700; font-size: 0.85rem;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s ease; z-index: 999;
+    pointer-events: none;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* PAGE TITLES */
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; }
+  .page-sub { color: var(--muted); font-size: 0.9rem; }
+
+  /* CARDS GRID */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+
+  .rule-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rule-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0; transition: opacity 0.25s;
+  }
+
+  .rule-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,255,0.1); }
+  .rule-card:hover::before { opacity: 1; }
+  .rule-card.explored { border-color: var(--green); }
+  .rule-card.explored::before { background: var(--green); opacity: 1; }
+
+  .card-icon { font-size: 2rem; margin-bottom: 10px; }
+  .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .card-xp { position: absolute; top: 12px; right: 12px; font-size: 0.7rem; font-weight: 700; color: var(--gold); background: rgba(251,191,36,0.1); padding: 2px 7px; border-radius: 99px; }
+  .card-explored { position: absolute; top: 12px; right: 12px; font-size: 0.75rem; color: var(--green); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 28px;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .modal-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; }
+  .modal-body { color: var(--muted); line-height: 1.7; font-size: 0.9rem; }
+  .modal-body p { margin-bottom: 10px; }
+  .modal-body ul { padding-left: 18px; }
+  .modal-body li { margin-bottom: 6px; }
+  .modal-body strong { color: var(--text); }
+
+  .modal-xp-reward {
+    margin: 18px 0 0;
+    background: rgba(251,191,36,0.1);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .modal-xp-reward .xp-icon { font-size: 1.4rem; }
+  .modal-xp-reward .xp-text { font-size: 0.85rem; font-weight: 700; color: var(--gold); }
+
+  .modal-close {
+    display: block; width: 100%; margin-top: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px; padding: 12px;
+    color: #fff; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .modal-close:hover { opacity: 0.85; }
+
+  /* QUIZ */
+  .quiz-wrap { max-width: 620px; }
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .quiz-q { font-size: 1rem; font-weight: 700; margin-bottom: 18px; line-height: 1.5; }
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-opt {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    text-align: left;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(16,185,129,0.1); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(239,68,68,0.1); color: var(--red); }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-feedback { margin-top: 14px; font-size: 0.85rem; padding: 10px 14px; border-radius: 8px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .quiz-feedback.wrong { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .quiz-next {
+    margin-top: 14px; padding: 10px 20px;
+    background: var(--accent2); border: none; border-radius: 8px;
+    color: #fff; font-weight: 700; cursor: pointer;
+    display: none;
+  }
+  .quiz-next.show { display: inline-block; }
+  .quiz-score {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; text-align: center;
+  }
+  .quiz-score-num { font-size: 3rem; font-weight: 800; color: var(--gold); }
+  .quiz-score-label { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+  .quiz-restart {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px; padding: 12px 24px;
+    color: #fff; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+  }
+
+  /* BADGES */
+  .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .badge-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    transition: all 0.25s;
+  }
+  .badge-card.earned { border-color: var(--gold); box-shadow: 0 0 20px rgba(251,191,36,0.15); }
+  .badge-card.locked-badge { opacity: 0.4; filter: grayscale(1); }
+  .badge-icon { font-size: 2.2rem; margin-bottom: 8px; }
+  .badge-name { font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+  .badge-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+  .badge-earned-tag { font-size: 0.65rem; color: var(--gold); font-weight: 700; margin-top: 6px; }
+
+  /* SCOREBOARD */
+  .score-display {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 480px;
+    margin-bottom: 24px;
+  }
+  .score-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .score-team { text-align: center; }
+  .score-name { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .score-pts { font-size: 3rem; font-weight: 800; }
+  .score-vs { color: var(--muted); font-size: 0.9rem; }
+  .score-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .score-row:last-child { border-bottom: none; }
+  .score-row-label { color: var(--muted); }
+  .score-row-val { font-weight: 700; color: var(--accent); }
+  .score-btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .score-btn {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 16px;
+    color: var(--text); font-size: 0.82rem; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .score-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .score-btn.primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
+
+  /* HOME */
+  .home-hero {
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.08));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+  .home-hero-title { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+  .home-hero-sub { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+  .progress-overview { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .prog-item { text-align: center; }
+  .prog-num { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+  .prog-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .recent-activity {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .activity-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .activity-row:last-child { border-bottom: none; }
+  .activity-icon { font-size: 1.2rem; }
+  .activity-text { flex: 1; }
+  .activity-xp { color: var(--gold); font-weight: 700; font-size: 0.8rem; }
+
+  /* COURT MAP */
+  .court-wrap { max-width: 600px; }
+  .court-svg-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .court-hotspot {
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .court-hotspot:hover rect, .court-hotspot:hover circle { opacity: 0.3; }
+  .court-hotspot rect, .court-hotspot circle { opacity: 0; fill: var(--accent); }
+  .court-info {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+    font-size: 0.88rem; line-height: 1.6; color: var(--muted);
+  }
+  .court-info.active { color: var(--text); border-color: var(--accent); }
+  .court-info-title { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .sidebar { display: none; }
+    .xp-bar-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Padel<span>Academy</span></div>
+  <div class="xp-bar-wrap">
+    <span class="xp-label" id="xpLabel">0 / 200 XP</span>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <span class="level-badge" id="levelBadge">Lv 1</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="stat-val" id="totalXP">0</span><span class="stat-key">XP</span></div>
+    <div class="stat"><span class="stat-val" id="badgesEarned">0</span><span class="stat-key">Badges</span></div>
+    <div class="stat"><span class="stat-val" id="streakCount">0</span><span class="stat-key">Streak</span></div>
+  </div>
+</header>
+
+<div class="main">
+  <nav class="sidebar">
+    <div class="sidebar-title">Learn</div>
+    <button class="nav-btn active" onclick="showPage('home')" id="nav-home">
+      <span class="nav-icon">🏠</span> Home
+    </button>
+    <button class="nav-btn" onclick="showPage('basics')" id="nav-basics">
+      <span class="nav-icon">📖</span> Basics
+    </button>
+    <button class="nav-btn" onclick="showPage('scoring')" id="nav-scoring">
+      <span class="nav-icon">🔢</span> Scoring
+    </button>
+    <button class="nav-btn" onclick="showPage('serving')" id="nav-serving">
+      <span class="nav-icon">🎾</span> Serving
+    </button>
+    <button class="nav-btn" onclick="showPage('walls')" id="nav-walls">
+      <span class="nav-icon">🧱</span> Walls & Fences
+    </button>
+    <button class="nav-btn" onclick="showPage('court')" id="nav-court">
+      <span class="nav-icon">🗺️</span> Court Map
+    </button>
+    <div class="sidebar-title">Play</div>
+    <button class="nav-btn" onclick="showPage('quiz')" id="nav-quiz">
+      <span class="nav-icon">❓</span> Quiz
+      <span class="new-badge">+XP</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('scoreboard')" id="nav-scoreboard">
+      <span class="nav-icon">📊</span> Scoreboard
+    </button>
+    <div class="sidebar-title">Progress</div>
+    <button class="nav-btn" onclick="showPage('badges')" id="nav-badges">
+      <span class="nav-icon">🏅</span> Badges
+    </button>
+  </nav>
+
+  <div class="content" id="content"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-icon" id="modalIcon"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-xp-reward" id="modalXP">
+      <span class="xp-icon">⭐</span>
+      <span class="xp-text" id="modalXPText"></span>
+    </div>
+    <button class="modal-close" onclick="closeModalBtn()">Got it! Close</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// =================== STATE ===================
+const state = {
+  xp: 0,
+  level: 1,
+  explored: new Set(),
+  quizAnswered: new Set(),
+  quizCorrect: 0,
+  quizTotal: 0,
+  badges: new Set(),
+  activity: [],
+  streakCount: 0,
+  lastActivity: null,
+  scoreA: 0,
+  scoreB: 0,
+  gamesA: 0,
+  gamesB: 0,
+  setsA: 0,
+  setsB: 0,
+  quizIndex: 0,
+  quizSession: [],
+  courtInfoShown: new Set(),
+};
+
+const XP_PER_LEVEL = [0, 200, 450, 750, 1100, 1500, 2000];
+const LEVELS = ['Beginner', 'Novice', 'Amateur', 'Intermediate', 'Advanced', 'Expert', 'Master'];
+
+// =================== XP SYSTEM ===================
+function addXP(amount, reason) {
+  state.xp += amount;
+  updateHeader();
+  checkLevelUp();
+  checkBadges();
+  addActivity(`${reason}`, amount);
+  showToast(`+${amount} XP — ${reason}`);
+  saveState();
+}
+
+function updateHeader() {
+  const level = state.level;
+  const nextXP = XP_PER_LEVEL[Math.min(level, XP_PER_LEVEL.length - 1)];
+  const prevXP = level > 1 ? XP_PER_LEVEL[level - 1] : 0;
+  const progress = Math.min(100, ((state.xp - prevXP) / (nextXP - prevXP)) * 100);
+  document.getElementById('xpFill').style.width = progress + '%';
+  document.getElementById('xpLabel').textContent = `${state.xp - prevXP} / ${nextXP - prevXP} XP`;
+  document.getElementById('levelBadge').textContent = `Lv ${level} ${LEVELS[level - 1]}`;
+  document.getElementById('totalXP').textContent = state.xp;
+  document.getElementById('badgesEarned').textContent = state.badges.size;
+  document.getElementById('streakCount').textContent = state.streakCount;
+}
+
+function checkLevelUp() {
+  while (state.level < LEVELS.length && state.xp >= XP_PER_LEVEL[state.level]) {
+    state.level++;
+    showToast(`🎉 Level Up! You're now ${LEVELS[state.level - 1]}!`, 'gold');
+  }
+}
+
+function addActivity(text, xp) {
+  const icons = ['⭐', '🎯', '✅', '🔥', '💡'];
+  state.activity.unshift({ icon: icons[Math.floor(Math.random() * icons.length)], text, xp });
+  if (state.activity.length > 6) state.activity.pop();
+}
+
+// =================== BADGES ===================
+const BADGES = [
+  { id: 'first_rule', icon: '📖', name: 'First Touch', desc: 'Read your first rule', condition: () => state.explored.size >= 1 },
+  { id: 'explorer5', icon: '🗺️', name: 'Explorer', desc: 'Explored 5 rule cards', condition: () => state.explored.size >= 5 },
+  { id: 'all_basics', icon: '🏆', name: 'Basics Master', desc: 'Explored all basics', condition: () => ['court_size','players','ball','racket','net_height','point_win'].every(id => state.explored.has(id)) },
+  { id: 'quiz_first', icon: '❓', name: 'Quiz Starter', desc: 'Answered first quiz', condition: () => state.quizTotal >= 1 },
+  { id: 'quiz5', icon: '🎯', name: 'Quiz Ace', desc: '5 correct quiz answers', condition: () => state.quizCorrect >= 5 },
+  { id: 'quiz_perfect', icon: '💎', name: 'Perfectionist', desc: 'Get 5 in a row correct', condition: () => state.quizCorrect >= 5 && state.quizCorrect === state.quizTotal },
+  { id: 'level2', icon: '⬆️', name: 'Rising Star', desc: 'Reach Level 2', condition: () => state.level >= 2 },
+  { id: 'level3', icon: '🌟', name: 'Club Player', desc: 'Reach Level 3', condition: () => state.level >= 3 },
+  { id: 'wall_master', icon: '🧱', name: 'Wall Master', desc: 'Explore all wall rules', condition: () => ['wall_glass','wall_metal','wall_out','wall_serve','wall_volley','wall_combo'].every(id => state.explored.has(id)) },
+  { id: 'serve_expert', icon: '🎾', name: 'Serve Expert', desc: 'Explore all serve rules', condition: () => ['serve_pos','serve_bounce','serve_height','serve_fault','serve_let','serve_order'].every(id => state.explored.has(id)) },
+  { id: 'court_map', icon: '📐', name: 'Cartographer', desc: 'Clicked all court zones', condition: () => state.courtInfoShown.size >= 6 },
+  { id: 'xp500', icon: '💰', name: 'XP Hoarder', desc: 'Earn 500 XP total', condition: () => state.xp >= 500 },
+];
+
+function checkBadges() {
+  BADGES.forEach(b => {
+    if (!state.badges.has(b.id) && b.condition()) {
+      state.badges.add(b.id);
+      showToast(`🏅 Badge Unlocked: ${b.name}!`, 'gold');
+      addActivity(`Earned badge: ${b.name}`, 0);
+      document.getElementById('badgesEarned').textContent = state.badges.size;
+    }
+  });
+}
+
+// =================== TOAST ===================
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type === 'gold' ? 'var(--gold)' : 'var(--green)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =================== MODAL ===================
+let currentModalXP = 0;
+let currentModalId = '';
+
+function openModal(id, icon, title, bodyHTML, xp) {
+  document.getElementById('modalIcon').textContent = icon;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHTML;
+  document.getElementById('modalXPText').textContent = state.explored.has(id) ? 'Already explored — no extra XP' : `+${xp} XP for reading this`;
+  document.getElementById('modalXP').style.opacity = state.explored.has(id) ? '0.5' : '1';
+  document.getElementById('modalOverlay').classList.add('open');
+  currentModalXP = xp;
+  currentModalId = id;
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalBtn();
+}
+
+function closeModalBtn() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  if (currentModalId && !state.explored.has(currentModalId)) {
+    state.explored.add(currentModalId);
+    addXP(currentModalXP, 'Explored rule card');
+    checkBadges();
+    // refresh explored indicator if on same page
+    const card = document.querySelector(`[data-id="${currentModalId}"]`);
+    if (card) {
+      card.classList.add('explored');
+      const xpTag = card.querySelector('.card-xp');
+      if (xpTag) { xpTag.className = 'card-explored'; xpTag.textContent = '✓ Explored'; }
+    }
+    if (currentPage === 'home') showPage('home');
+  }
+  saveState();
+}
+
+// =================== PAGES ===================
+let currentPage = 'home';
+
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navBtn = document.getElementById('nav-' + page);
+  if (navBtn) navBtn.classList.add('active');
+
+  const c = document.getElementById('content');
+  const pages = { home, basics, scoring, serving, walls, court, quiz, scoreboard, badges };
+  c.innerHTML = '';
+  pages[page]();
+}
+
+// =================== HOME ===================
+function home() {
+  const totalCards = 6 + 6 + 6 + 6; // basics + scoring + serving + walls
+  const explored = state.explored.size;
+  const c = document.getElementById('content');
+  c.innerHTML = `
+    <div class="home-hero">
+      <div style="font-size:3rem;margin-bottom:10px">🎾</div>
+      <div class="home-hero-title">Welcome to Padel Academy</div>
+      <div class="home-hero-sub">Explore rules, take quizzes, earn XP and unlock badges.<br>Click anything to learn!</div>
+      <div class="progress-overview">
+        <div class="prog-item"><div class="prog-num">${explored}</div><div class="prog-label">Cards Explored</div></div>
+        <div class="prog-item"><div class="prog-num">${state.xp}</div><div class="prog-label">XP Earned</div></div>
+        <div class="prog-item"><div class="prog-num">${state.badges.size}</div><div class="prog-label">Badges</div></div>
+        <div class="prog-item"><div class="prog-num">Lv ${state.level}</div><div class="prog-label">${LEVELS[state.level-1]}</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Jump Into a Topic</div>
+    <div class="cards-grid" style="margin-bottom:28px">
+      ${[
+        {id:'go-basics', icon:'📖', title:'The Basics', desc:'Court size, players, equipment', page:'basics', xp:null},
+        {id:'go-scoring', icon:'🔢', title:'Scoring System', desc:'Points, games, sets & tiebreaks', page:'scoring', xp:null},
+        {id:'go-serving', icon:'🎾', title:'Serving Rules', desc:'How to serve correctly in padel', page:'serving', xp:null},
+        {id:'go-walls', icon:'🧱', title:'Walls & Fences', desc:'Using and bouncing off walls', page:'walls', xp:null},
+        {id:'go-court', icon:'🗺️', title:'Interactive Court', desc:'Click court zones to learn them', page:'court', xp:null},
+        {id:'go-quiz', icon:'❓', title:'Test Yourself', desc:'Quiz your knowledge for bonus XP', page:'quiz', xp:null},
+      ].map(card => `
+        <div class="rule-card" onclick="showPage('${card.page}')" style="cursor:pointer">
+          <div class="card-icon">${card.icon}</div>
+          <div class="card-title">${card.title}</div>
+          <div class="card-desc">${card.desc}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-title">Recent Activity</div>
+    <div class="recent-activity">
+      ${state.activity.length === 0 ? `<div class="activity-row"><span class="activity-icon">👋</span><span class="activity-text">Start exploring to see your activity here!</span></div>` :
+        state.activity.map(a => `
+          <div class="activity-row">
+            <span class="activity-icon">${a.icon}</span>
+            <span class="activity-text">${a.text}</span>
+            ${a.xp ? `<span class="activity-xp">+${a.xp} XP</span>` : ''}
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+
+// =================== BASICS ===================
+const basicCards = [
+  { id: 'court_size', icon: '📐', title: 'Court Dimensions', xp: 20,
+    body: `<p><strong>A padel court is 20 metres long and 10 metres wide</strong> — exactly half the size of a tennis court.</p><p>The court is enclosed by walls and metal fencing. The back walls are 3m tall, while the side walls are 3m at the back tapering to nothing at the net.</p><ul><li>The service boxes are 6.95m long</li><li>The net area is 0.88m at the posts and 0.88m at the centre</li></ul>` },
+  { id: 'players', icon: '👥', title: 'Players & Pairs', xp: 15,
+    body: `<p><strong>Padel is always played in doubles</strong> — two players per team, four players total on court.</p><p>Singles padel does exist but is uncommon. The sport is fundamentally a team game built around the enclosed court.</p><ul><li>Teams stay on the same side per set</li><li>Partners may switch sides after each game</li><li>Mixed doubles is very common and popular</li></ul>` },
+  { id: 'ball', icon: '⚪', title: 'The Ball', xp: 15,
+    body: `<p><strong>Padel uses a pressurised ball identical to a tennis ball</strong>, but with slightly less internal pressure — typically 4.6 to 5.2 kg/cm².</p><p>This lower pressure means the ball bounces less explosively, rewarding control over raw power.</p><ul><li>Diameter: 6.35 – 6.77 cm</li><li>Weight: 56 – 59.4 grams</li><li>Official balls are approved by the FIP (International Padel Federation)</li></ul>` },
+  { id: 'racket', icon: '🏓', title: 'The Racket (Pala)', xp: 15,
+    body: `<p><strong>Padel rackets (called "palas") are solid, perforated paddles</strong> — no strings. They are made of composite materials or carbon fibre.</p><p>The holes reduce air resistance and affect the feel of the ball on contact.</p><ul><li>Max length: 45.5 cm, width: 26 cm</li><li>No stringing allowed — solid face only</li><li>A wrist cord (lanyard) is mandatory during play</li><li>Shapes vary: round (control), diamond (power), teardrop (hybrid)</li></ul>` },
+  { id: 'net_height', icon: '🔗', title: 'Net Height', xp: 15,
+    body: `<p><strong>The net is 10 metres wide</strong> matching the court width.</p><ul><li>Height at posts: <strong>0.92 metres</strong></li><li>Height at centre: <strong>0.88 metres</strong></li></ul><p>The slight sag in the middle is intentional and standard across all courts. If the ball clips the top of the net and lands in, play continues (let only applies on serve).</p>` },
+  { id: 'point_win', icon: '🏆', title: 'Winning a Point', xp: 20,
+    body: `<p>You win a point when:</p><ul><li>The ball <strong>bounces twice</strong> on your opponent's side</li><li>The opponent hits the ball <strong>into the net</strong></li><li>The opponent hits the ball <strong>out of the enclosure</strong> (through an opening or over the fence)</li><li>The ball hits an opponent <strong>before bouncing</strong> on their side</li><li>An opponent commits a <strong>rule violation</strong></li></ul><p>Remember: the ball <strong>may bounce off the walls</strong> and still be in play after landing on the ground first!</p>` },
+];
+
+function basics() {
+  renderCardPage('The Basics', 'Learn the fundamental rules and setup of padel', basicCards);
+}
+
+// =================== SCORING ===================
+const scoringCards = [
+  { id: 'score_points', icon: '0️⃣', title: 'Points in a Game', xp: 20,
+    body: `<p><strong>Padel uses the same point system as tennis:</strong></p><ul><li>0 points → <strong>Love</strong></li><li>1 point → <strong>15</strong></li><li>2 points → <strong>30</strong></li><li>3 points → <strong>40</strong></li><li>4 points (win game) — if opponent has fewer than 40</li></ul><p>If both reach 40-40, it's <strong>Deuce</strong>. You must win by two consecutive points (Advantage, then game point).</p>` },
+  { id: 'score_games', icon: '🎮', title: 'Games in a Set', xp: 20,
+    body: `<p><strong>First team to win 6 games wins the set</strong> — with a 2-game lead required.</p><ul><li>6-0, 6-1, 6-2, 6-3, 6-4 → straight set win</li><li>6-5 → play to 7-5 (win by 2)</li><li>6-6 → <strong>Tiebreak</strong> is played</li></ul><p>Standard padel matches are best-of-three sets. Professional matches can be best-of-five.</p>` },
+  { id: 'score_tiebreak', icon: '⚡', title: 'Tiebreak Rules', xp: 25,
+    body: `<p><strong>A tiebreak is played when a set reaches 6-6.</strong></p><ul><li>Points count as 1, 2, 3… (not 15/30/40)</li><li>First team to <strong>7 points</strong> wins, with a 2-point lead</li><li>At 6-6 in tiebreak, play continues until 2-point lead</li><li>Service rotates: 1 point, then every 2 points</li><li>Teams change ends every 6 points in the tiebreak</li></ul><p>The tiebreak winner takes the set 7-6.</p>` },
+  { id: 'score_sets', icon: '📋', title: 'Sets & Match', xp: 20,
+    body: `<p><strong>A standard match is best-of-three sets.</strong></p><ul><li>Win 2 sets → win the match</li><li>If sets are 1-1, a deciding 3rd set is played</li><li>Some tournaments use a <strong>super tiebreak</strong> instead of a 3rd set: first to 10 points (win by 2)</li></ul><p>World Padel Tour and most professional events use best-of-three with a 10-point super tiebreak as the third set.</p>` },
+  { id: 'score_change', icon: '🔄', title: 'Changing Ends', xp: 15,
+    body: `<p><strong>Teams change ends of the court:</strong></p><ul><li>After every odd-numbered game within a set (after game 1, 3, 5…)</li><li>At the start of each new set</li><li>During the tiebreak — every 6 points</li></ul><p>This ensures both teams play the same number of points from each end, eliminating sun/wind advantages over a full set.</p>` },
+  { id: 'score_golden', icon: '✨', title: 'Golden Point', xp: 20,
+    body: `<p><strong>The Golden Point (No-Ad scoring)</strong> is an increasingly common format in recreational and club padel.</p><p>Instead of playing deuce/advantage, when the score reaches 40-40:</p><ul><li>The <strong>receiving team</strong> chooses which side (deuce or advantage) to receive from</li><li>One single point decides the game — no deuce rallies</li></ul><p>This speeds up play significantly and is used in many leagues and recreational formats.</p>` },
+];
+
+function scoring() {
+  renderCardPage('Scoring System', 'Points, games, sets — how padel is scored', scoringCards);
+}
+
+// =================== SERVING ===================
+const servingCards = [
+  { id: 'serve_pos', icon: '📍', title: 'Serve Position', xp: 20,
+    body: `<p><strong>The server must stand behind the service line</strong>, within the service box (right or left side).</p><ul><li>Service always starts from the <strong>right side</strong></li><li>The server must have at least one foot on or behind the service line</li><li>Both feet must be behind the baseline</li><li>The server may not step on or over the centre line until after impact</li></ul><p>Service alternates between teams every game, and partners alternate serves within each team's service game.</p>` },
+  { id: 'serve_bounce', icon: '⬇️', title: 'Ball Must Bounce', xp: 20,
+    body: `<p><strong>Unlike tennis, the serve must be underarm and the ball must bounce first.</strong></p><ul><li>The server drops or throws the ball and hits it after it bounces on the ground</li><li>The ball must be hit at or below <strong>waist height</strong> (hip level)</li><li>No overhead serve is allowed in padel</li></ul><p>This rule makes padel serve much more accessible for beginners while keeping rallies alive from the very first shot.</p>` },
+  { id: 'serve_height', icon: '📏', title: 'Waist Height Rule', xp: 15,
+    body: `<p><strong>The serve must be struck at or below waist height</strong> — defined as the natural waist of the server, approximately at the hip bone.</p><ul><li>If the ball is struck above waist height, it is a fault</li><li>The racket head may be above waist height as long as contact point is below</li><li>Officials can judge this visually — there is no exact measurement during play</li></ul>` },
+  { id: 'serve_fault', icon: '❌', title: 'Service Faults', xp: 20,
+    body: `<p>A serve is a <strong>fault</strong> when:</p><ul><li>The ball lands in the wrong service box</li><li>The ball hits the net and doesn't reach the service box</li><li>The ball is struck above waist height</li><li>The server steps on the line or over it before impact</li><li>The server misses the ball completely (counts as a fault)</li></ul><p>Two consecutive faults = <strong>double fault</strong> → point to the receiver. You get two attempts per point.</p>` },
+  { id: 'serve_let', icon: '🔁', title: 'Service Let', xp: 15,
+    body: `<p>A <strong>let</strong> is called (and the serve is replayed) when:</p><ul><li>The served ball clips the net and then lands correctly in the service box</li><li>The served ball clips the net and hits the back/side wall before the receiver touches it</li></ul><p>A let does not count as a fault. The server gets to take that serve again. There is no limit on the number of lets in a row.</p>` },
+  { id: 'serve_order', icon: '🔃', title: 'Serve Rotation', xp: 15,
+    body: `<p><strong>Service rotates between all four players.</strong></p><ul><li>Each team serves for an entire game before the other team serves</li><li>Within a team, partners alternate serves <em>within</em> their service game each point</li><li>Service order is determined before the match and must be maintained throughout each set</li><li>Teams can change the order of service at the start of a new set</li></ul>` },
+];
+
+function serving() {
+  renderCardPage('Serving Rules', 'Master the underarm serve unique to padel', servingCards);
+}
+
+// =================== WALLS ===================
+const wallCards = [
+  { id: 'wall_glass', icon: '🔲', title: 'Glass Walls (Back)', xp: 20,
+    body: `<p><strong>The back walls in padel are glass</strong> and are a core part of the game. The ball can be played off them!</p><ul><li>The ball may bounce off the back wall and still be returned</li><li>A ball is "in" as long as it bounced on the ground in the correct half first</li><li>The back glass walls are <strong>3 metres tall</strong></li></ul><p>Using the back walls strategically is one of the most exciting elements of padel. Letting the ball come off the glass and playing from behind the baseline is a key skill.</p>` },
+  { id: 'wall_metal', icon: '🔳', title: 'Metal Fence (Sides)', xp: 20,
+    body: `<p><strong>The side walls are a mix of glass (lower) and metal fencing (upper).</strong></p><ul><li>The ball may bounce off both glass and metal sections</li><li>Metal fencing is found above 3m on the sides and in some areas above the glass</li><li>The ball behaves differently off metal vs glass — metal has more "give"</li></ul><p>Players must learn to read wall angles off both surfaces to become effective padel players.</p>` },
+  { id: 'wall_out', icon: '🚫', title: 'When is the Ball Out?', xp: 25,
+    body: `<p><strong>The ball is out if it exits the enclosure through a gap or over the fence.</strong></p><ul><li>If the ball goes through an opening (doors) or over the top fence → <strong>out</strong></li><li>If the ball bounces on the correct side, hits the wall, then exits the enclosure → the <strong>opposing team wins the point</strong></li><li>The ball is <strong>in</strong> as long as it stays within the enclosure after the first bounce on correct side</li></ul>` },
+  { id: 'wall_serve', icon: '🎾', title: 'Walls on Serve', xp: 20,
+    body: `<p><strong>On a valid serve, the ball may hit the back wall after landing in the service box.</strong></p><ul><li>If the serve lands correctly and bounces into the back wall, the receiver must still play it</li><li>If the serve hits the side wall <em>before</em> landing, it's a <strong>fault</strong></li><li>If the serve lands correctly and then bounces off the side wall, it's still in play</li></ul><p>A serve that hits the back wall after a correct bounce is legal — and can be extremely tricky to return!</p>` },
+  { id: 'wall_volley', icon: '🤾', title: 'Volley Off Walls', xp: 15,
+    body: `<p><strong>You cannot volley a ball into the wall and have it count as your shot over the net.</strong></p><ul><li>You may hit the ball so it goes over the net and then hits the opponent's wall — this is normal play</li><li>But you cannot hit the ball into your own wall and have that count as your return (except after a valid bounce)</li><li>Players can <strong>jump through the door openings</strong> to chase a ball that has exited — and still play it back into the court</li></ul>` },
+  { id: 'wall_combo', icon: '🌀', title: 'Wall Combo Shots', xp: 25,
+    body: `<p><strong>The ball may touch multiple walls and still be in play!</strong></p><ul><li>Back wall → side wall combinations are completely legal</li><li>The ball only needs to have bounced once on the ground (in the correct half) for the rally to be active</li><li>You cannot let the ball bounce twice — even if it's coming off walls</li></ul><p>Advanced players use "por tres" shots — hitting the ball so it bounces off the back and side walls, making it nearly impossible to return from a standard position.</p>` },
+];
+
+function walls() {
+  renderCardPage('Walls & Fences', 'The unique wall play that makes padel special', wallCards);
+}
+
+// =================== RENDER CARDS ===================
+function renderCardPage(title, sub, cards) {
+  const c = document.getElementById('content');
+  c.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">${title}</div>
+      <div class="page-sub">${sub} — click any card to learn and earn XP</div>
+    </div>
+    <div class="cards-grid">
+      ${cards.map(card => {
+        const explored = state.explored.has(card.id);
+        return `
+          <div class="rule-card ${explored ? 'explored' : ''}" data-id="${card.id}"
+            onclick="openModal('${card.id}', '${card.icon}', '${card.title}', \`${card.body.replace(/`/g, "'")}\`, ${card.xp})">
+            <div class="card-icon">${card.icon}</div>
+            <div class="card-title">${card.title}</div>
+            <div class="card-desc">${card.body.replace(/<[^>]+>/g, '').substring(0, 80)}…</div>
+            ${explored
+              ? `<span class="card-explored">✓ Explored</span>`
+              : `<span class="card-xp">+${card.xp} XP</span>`}
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+// =================== COURT MAP ===================
+const courtZones = {
+  service_box_right: { title: 'Right Service Box', desc: 'Service always starts from the right box. The server stands here and delivers underarm into the diagonal left service box on the opponent\'s side. Dimensions: 6.95m × 5m.' },
+  service_box_left: { title: 'Left Service Box', desc: 'The second service box. Serves alternate between boxes. On the second point of each service game, the server moves to the left box.' },
+  back_court: { title: 'Back Court + Glass Wall', desc: 'The 3m glass back wall is behind this zone. Balls that bounce here and hit the wall are still in play — a key tactical area. "Playing off the glass" is a signature padel move.' },
+  net_zone: { title: 'The Net Area', desc: 'The net is 10m wide. Height: 0.92m at posts, 0.88m at centre. The net area is 0.88m wide. You cannot volley into the net zone from behind the service line on serve.' },
+  side_wall: { title: 'Side Wall Corridor', desc: 'The side walls mix glass (bottom 3m) and metal fencing above. Balls can be played off these walls. The angle of return differs between glass and metal sections.' },
+  door: { title: 'Court Doors', desc: 'Padel courts have 1-2 door openings in the back/side walls. A ball that exits through a door is out — but a player may physically exit through the door to chase a ball and play it back into the court!' },
+};
+
+function court() {
+  const c = document.getElementById('content');
+  c.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Interactive Court Map</div>
+      <div class="page-sub">Click the highlighted zones to learn about each area — earn XP for each one!</div>
+    </div>
+    <div class="court-wrap">
+      <div class="court-svg-wrap">
+        <svg viewBox="0 0 400 220" width="100%" style="display:block">
+          <!-- Court outline -->
+          <rect x="20" y="10" width="360" height="200" fill="#1a4a2a" stroke="#4ade80" stroke-width="2" rx="2"/>
+          <!-- Net -->
+          <line x1="200" y1="10" x2="200" y2="210" stroke="#94a3b8" stroke-width="3" stroke-dasharray="4,3"/>
+          <text x="196" y="115" fill="#94a3b8" font-size="7" text-anchor="middle" font-family="sans-serif" transform="rotate(-90,196,110)">NET</text>
+          <!-- Service lines -->
+          <line x1="20" y1="80" x2="200" y2="80" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+          <line x1="200" y1="80" x2="380" y2="80" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+          <line x1="20" y1="140" x2="200" y2="140" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+          <line x1="200" y1="140" x2="380" y2="140" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+          <!-- Centre service line -->
+          <line x1="110" y1="80" x2="110" y2="140" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+          <line x1="290" y1="80" x2="290" y2="140" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+          <!-- Back walls -->
+          <rect x="20" y="10" width="8" height="200" fill="#3b82f6" opacity="0.4"/>
+          <rect x="372" y="10" width="8" height="200" fill="#3b82f6" opacity="0.4"/>
+          <!-- Side walls -->
+          <rect x="20" y="10" width="360" height="8" fill="#3b82f6" opacity="0.4"/>
+          <rect x="20" y="202" width="360" height="8" fill="#3b82f6" opacity="0.4"/>
+
+          <!-- Hotspots -->
+          <!-- Right service box (left court) -->
+          <g class="court-hotspot" onclick="showCourtInfo('service_box_right')">
+            <rect x="20" y="80" width="90" height="60" fill="var(--accent)" opacity="0"/>
+            <text x="65" y="107" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif" opacity="0.8">RIGHT</text>
+            <text x="65" y="118" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif" opacity="0.8">SERVICE BOX</text>
+            <text x="65" y="129" text-anchor="middle" fill="#00d4ff" font-size="9" font-family="sans-serif" opacity="0.9">👆 click</text>
+          </g>
+          <!-- Left service box -->
+          <g class="court-hotspot" onclick="showCourtInfo('service_box_left')">
+            <rect x="110" y="80" width="90" height="60" fill="var(--accent)" opacity="0"/>
+            <text x="155" y="107" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif" opacity="0.8">LEFT</text>
+            <text x="155" y="118" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif" opacity="0.8">SERVICE BOX</text>
+            <text x="155" y="129" text-anchor="middle" fill="#00d4ff" font-size="9" font-family="sans-serif" opacity="0.9">👆 click</text>
+          </g>
+          <!-- Back court -->
+          <g class="court-hotspot" onclick="showCourtInfo('back_court')">
+            <rect x="20" y="140" width="180" height="60" fill="var(--accent)" opacity="0"/>
+            <text x="110" y="168" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif" opacity="0.8">BACK COURT</text>
+            <text x="110" y="180" text-anchor="middle" fill="#00d4ff" font-size="9" font-family="sans-serif" opacity="0.9">+ GLASS WALL 👆</text>
+          </g>
+          <!-- Net zone -->
+          <g class="court-hotspot" onclick="showCourtInfo('net_zone')">
+            <rect x="190" y="10" width="20" height="200" fill="var(--accent)" opacity="0"/>
+            <text x="200" y="60" text-anchor="middle" fill="#fff" font-size="7" font-family="sans-serif" opacity="0.8" transform="rotate(-90,200,60)">NET 👆</text>
+          </g>
+          <!-- Side wall top -->
+          <g class="court-hotspot" onclick="showCourtInfo('side_wall')">
+            <rect x="20" y="10" width="180" height="40" fill="var(--accent)" opacity="0"/>
+            <text x="110" y="30" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif" opacity="0.8">SIDE WALL 👆</text>
+          </g>
+          <!-- Door -->
+          <g class="court-hotspot" onclick="showCourtInfo('door')">
+            <rect x="160" y="200" width="40" height="12" fill="var(--gold)" opacity="0"/>
+            <text x="180" y="208" text-anchor="middle" fill="#fbbf24" font-size="8" font-family="sans-serif" opacity="0.9">DOOR 👆</text>
+          </g>
+
+          <!-- Dimensions labels -->
+          <text x="200" y="8" text-anchor="middle" fill="#64748b" font-size="7" font-family="sans-serif">10m wide</text>
+          <text x="10" y="110" text-anchor="middle" fill="#64748b" font-size="7" font-family="sans-serif" transform="rotate(-90,10,110)">20m long</text>
+
+          <!-- Explored indicators -->
+          ${Array.from(state.courtInfoShown).map(zone => `<circle cx="${getZoneX(zone)}" cy="${getZoneY(zone)}" r="6" fill="${'var(--green)'}" opacity="0.8"/>`).join('')}
+        </svg>
+      </div>
+      <div class="court-info ${state.courtInfoShown.size > 0 ? 'active' : ''}" id="courtInfo">
+        ${state.courtInfoShown.size === 0
+          ? '<div>👆 Click any zone on the court above to learn about it</div>'
+          : '<div>Select a zone above to see its details</div>'}
+      </div>
+      <div style="margin-top:12px; font-size:0.8rem; color:var(--muted)">
+        ${state.courtInfoShown.size}/6 zones explored
+        ${state.courtInfoShown.size === 6 ? ' — 🏅 Badge unlocked!' : ''}
+      </div>
+    </div>
+  `;
+}
+
+function getZoneX(zone) {
+  const map = { service_box_right: 65, service_box_left: 155, back_court: 110, net_zone: 200, side_wall: 110, door: 180 };
+  return map[zone] || 200;
+}
+function getZoneY(zone) {
+  const map = { service_box_right: 110, service_box_left: 110, back_court: 170, net_zone: 60, side_wall: 28, door: 210 };
+  return map[zone] || 110;
+}
+
+function showCourtInfo(zone) {
+  const info = courtZones[zone];
+  const el = document.getElementById('courtInfo');
+  el.className = 'court-info active';
+  el.innerHTML = `<div class="court-info-title">${info.title}</div><div>${info.desc}</div>`;
+
+  if (!state.courtInfoShown.has(zone)) {
+    state.courtInfoShown.add(zone);
+    addXP(15, `Explored court zone: ${info.title}`);
+    checkBadges();
+    saveState();
+    // re-render to show dot
+    court();
+    showCourtInfo(zone); // re-show after re-render
+  }
+}
+
+// =================== QUIZ ===================
+const allQuestions = [
+  { q: 'How wide is a padel court?', opts: ['8 metres', '10 metres', '12 metres', '15 metres'], correct: 1, exp: 'A padel court is exactly 10 metres wide and 20 metres long.' },
+  { q: 'How many players are on a padel court during a match?', opts: ['2', '3', '4', '6'], correct: 2, exp: 'Padel is always played doubles — 2 per team, 4 total.' },
+  { q: 'At what height is the padel net at its centre?', opts: ['0.76m', '0.88m', '0.92m', '1.00m'], correct: 1, exp: 'The net is 0.88m at the centre and 0.92m at the posts.' },
+  { q: 'How must a padel serve be delivered?', opts: ['Overhead like tennis', 'Underarm after a bounce', 'Underarm without a bounce', 'Any way you like'], correct: 1, exp: 'The server must bounce the ball and hit it underarm at or below waist height.' },
+  { q: 'What happens when the score in a game reaches 40-40?', opts: ['The point is replayed', 'Deuce — win by 2', 'Next point wins the game', 'A tiebreak is played'], correct: 1, exp: 'At deuce (40-40), you must win two consecutive points (advantage then game).' },
+  { q: 'When is a tiebreak played in a padel set?', opts: ['At 5-5', 'At 6-5', 'At 6-6', 'At 7-7'], correct: 2, exp: 'A tiebreak is played when the set score reaches 6-6.' },
+  { q: 'Can a ball that has bounced off the back glass wall still be in play?', opts: ['No, it\'s always out', 'Only if it hit the glass directly', 'Yes, if it bounced on the ground first', 'Only in the back court'], correct: 2, exp: 'As long as the ball bounced on the correct side first, it may come off the walls and still be in play.' },
+  { q: 'What is the maximum height of a padel racket?', opts: ['40 cm', '45.5 cm', '50 cm', '55 cm'], correct: 1, exp: 'The maximum racket length is 45.5 cm, with a max width of 26 cm.' },
+  { q: 'What does "Golden Point" mean in padel?', opts: ['A bonus point for winning a rally of 10+ shots', 'First to 7 points in a tiebreak', 'One point to decide the game at deuce', 'A point won by a smash'], correct: 2, exp: 'Golden point (no-ad scoring): a single deciding point at deuce, with the receiver choosing the side.' },
+  { q: 'How often do teams change ends during play?', opts: ['Every set', 'Every 2 games', 'After every odd game', 'Never mid-set'], correct: 2, exp: 'Teams change ends after every odd-numbered game within a set.' },
+  { q: 'If a served ball clips the net and lands in the correct service box, what happens?', opts: ['Fault', 'Ace', 'Let — serve again', 'Point to receiver'], correct: 2, exp: 'A serve that clips the net and lands correctly is a "let" — the serve is replayed.' },
+  { q: 'Can a player exit the court through a door to chase a ball?', opts: ['No, automatic point loss', 'Yes, and play it back in', 'Only if the opponent agrees', 'Only in professional matches'], correct: 1, exp: 'Players may leave through the door openings to retrieve a ball and play it back into the court.' },
+  { q: 'What is the first serve side in padel?', opts: ['Left service box', 'Right service box', 'Either side freely', 'Determined by coin toss each game'], correct: 1, exp: 'Service always begins from the right service box.' },
+  { q: 'A ball bounces on your side, hits the back wall, and then goes over the net to your opponent\'s side without them touching it. What happens?', opts: ['You win the point', 'Your opponent wins the point', 'Let is called', 'The rally continues'], correct: 0, exp: 'If the ball lands on your side, you hit it (even off a wall), and it goes over the net legally, you win the point if they can\'t return it.' },
+  { q: 'How many points must you reach to win a tiebreak?', opts: ['5', '6', '7', '10'], correct: 2, exp: 'First to 7 points wins the tiebreak (must win by 2). A super tiebreak goes to 10.' },
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function quiz() {
+  state.quizSession = shuffle(allQuestions).slice(0, 8);
+  state.quizIndex = 0;
+  state.quizSessionCorrect = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const c = document.getElementById('content');
+  if (state.quizIndex >= state.quizSession.length) {
+    const score = state.quizSessionCorrect;
+    const total = state.quizSession.length;
+    const pct = Math.round((score / total) * 100);
+    c.innerHTML = `
+      <div class="page-header"><div class="page-title">Quiz Complete!</div></div>
+      <div class="quiz-wrap">
+        <div class="quiz-score">
+          <div class="quiz-score-num">${score}/${total}</div>
+          <div class="quiz-score-label">${pct}% correct — ${pct >= 80 ? '🏆 Excellent!' : pct >= 60 ? '👍 Good job!' : '📚 Keep learning!'}</div>
+          <div style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">You earned <strong style="color:var(--gold)">${score * 25} XP</strong> from this quiz</div>
+          <button class="quiz-restart" onclick="quiz()">Try Again (new questions)</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const q = state.quizSession[state.quizIndex];
+  c.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Quiz</div>
+      <div class="page-sub">Question ${state.quizIndex + 1} of ${state.quizSession.length} — +25 XP per correct answer</div>
+    </div>
+    <div class="quiz-wrap">
+      <div class="quiz-card">
+        <div class="quiz-q">${q.q}</div>
+        <div class="quiz-options" id="quizOpts">
+          ${q.opts.map((opt, i) => `
+            <button class="quiz-opt" onclick="answerQuiz(${i})">${opt}</button>
+          `).join('')}
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <button class="quiz-next" id="quizNext" onclick="nextQuestion()">Next Question →</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted)">
+        Score so far: ${state.quizSessionCorrect || 0}/${state.quizIndex} correct
+      </div>
+    </div>
+  `;
+}
+
+function answerQuiz(chosen) {
+  const q = state.quizSession[state.quizIndex];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+
+  const feedback = document.getElementById('quizFeedback');
+  const isCorrect = chosen === q.correct;
+
+  opts[q.correct].classList.add('correct');
+  if (!isCorrect) opts[chosen].classList.add('wrong');
+
+  feedback.textContent = isCorrect ? `✅ Correct! ${q.exp}` : `❌ Not quite. ${q.exp}`;
+  feedback.className = `quiz-feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+  document.getElementById('quizNext').className = 'quiz-next show';
+
+  state.quizTotal++;
+  if (isCorrect) {
+    state.quizCorrect++;
+    if (!state.quizSession[state.quizIndex]._answered) {
+      state.quizSessionCorrect = (state.quizSessionCorrect || 0) + 1;
+      addXP(25, 'Correct quiz answer');
+    }
+  } else {
+    if (!state.quizSession[state.quizIndex]._answered) {
+      addXP(5, 'Quiz attempt');
+    }
+    showToast('Not quite — check the explanation!');
+  }
+  state.quizSession[state.quizIndex]._answered = true;
+  checkBadges();
+  saveState();
+}
+
+function nextQuestion() {
+  state.quizIndex++;
+  renderQuizQuestion();
+}
+
+// =================== SCOREBOARD ===================
+const POINT_SEQ = ['0', '15', '30', '40', 'Game'];
+
+function scoreboard() {
+  const c = document.getElementById('content');
+  const curA = POINT_SEQ[Math.min(state.scoreA, 4)];
+  const curB = POINT_SEQ[Math.min(state.scoreB, 4)];
+  const deuce = state.scoreA >= 3 && state.scoreB >= 3;
+  const displayA = deuce ? (state.scoreA > state.scoreB ? 'Ad' : state.scoreA === state.scoreB ? '40' : '40') : curA;
+  const displayB = deuce ? (state.scoreB > state.scoreA ? 'Ad' : state.scoreB === state.scoreA ? '40' : '40') : curB;
+
+  c.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Practice Scoreboard</div>
+      <div class="page-sub">Simulate a padel match — click to add points and track the score</div>
+    </div>
+    <div class="score-display">
+      <div class="score-teams">
+        <div class="score-team">
+          <div class="score-name">Team A</div>
+          <div class="score-pts" style="color:var(--accent)">${displayA}</div>
+        </div>
+        <div class="score-vs">current<br>game</div>
+        <div class="score-team">
+          <div class="score-name">Team B</div>
+          <div class="score-pts" style="color:var(--accent2)">${displayB}</div>
+        </div>
+      </div>
+      <div class="score-row">
+        <span class="score-row-label">Games (current set)</span>
+        <span class="score-row-val">${state.gamesA} — ${state.gamesB}</span>
+      </div>
+      <div class="score-row">
+        <span class="score-row-label">Sets</span>
+        <span class="score-row-val">${state.setsA} — ${state.setsB}</span>
+      </div>
+      ${deuce ? `<div style="margin-top:12px;padding:8px 12px;background:rgba(251,191,36,0.1);border-radius:6px;font-size:0.82rem;color:var(--gold)">⚡ Deuce! Win 2 consecutive points to win the game.</div>` : ''}
+      <div class="score-btn-row" style="margin-top:20px">
+        <button class="score-btn primary" onclick="scorePoint('A')">+1 Point Team A</button>
+        <button class="score-btn primary" onclick="scorePoint('B')">+1 Point Team B</button>
+      </div>
+      <div class="score-btn-row">
+        <button class="score-btn" onclick="resetGame()">Reset Game</button>
+        <button class="score-btn" onclick="resetAll()">Reset Match</button>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;max-width:480px">
+      <div class="section-title" style="margin-bottom:10px">Scoring Cheat Sheet</div>
+      <div class="score-row"><span class="score-row-label">0 points</span><span class="score-row-val">Love</span></div>
+      <div class="score-row"><span class="score-row-label">1 point</span><span class="score-row-val">15</span></div>
+      <div class="score-row"><span class="score-row-label">2 points</span><span class="score-row-val">30</span></div>
+      <div class="score-row"><span class="score-row-label">3 points</span><span class="score-row-val">40</span></div>
+      <div class="score-row"><span class="score-row-label">40-40</span><span class="score-row-val">Deuce</span></div>
+      <div class="score-row"><span class="score-row-label">Win game → 6 games</span><span class="score-row-val">Win set</span></div>
+      <div class="score-row"><span class="score-row-label">6-6</span><span class="score-row-val">Tiebreak to 7</span></div>
+    </div>
+  `;
+}
+
+function scorePoint(team) {
+  if (team === 'A') state.scoreA++; else state.scoreB++;
+
+  const deuce = state.scoreA >= 3 && state.scoreB >= 3;
+  if (deuce) {
+    if (state.scoreA - state.scoreB >= 2) { winGame('A'); return; }
+    if (state.scoreB - state.scoreA >= 2) { winGame('B'); return; }
+  } else {
+    if (state.scoreA >= 4) { winGame('A'); return; }
+    if (state.scoreB >= 4) { winGame('B'); return; }
+  }
+
+  if (!state._scoreXPGiven) { addXP(10, 'Using practice scoreboard'); state._scoreXPGiven = true; }
+  scoreboard();
+}
+
+function winGame(team) {
+  if (team === 'A') state.gamesA++; else state.gamesB++;
+  state.scoreA = 0; state.scoreB = 0;
+  showToast(`Team ${team} wins the game!`);
+  checkSetWin();
+  scoreboard();
+}
+
+function checkSetWin() {
+  const a = state.gamesA, b = state.gamesB;
+  if ((a >= 6 && a - b >= 2) || a === 7) {
+    state.setsA++;
+    state.gamesA = 0; state.gamesB = 0;
+    showToast(`🏆 Team A wins the set!`, 'gold');
+  } else if ((b >= 6 && b - a >= 2) || b === 7) {
+    state.setsB++;
+    state.gamesA = 0; state.gamesB = 0;
+    showToast(`🏆 Team B wins the set!`, 'gold');
+  }
+}
+
+function resetGame() {
+  state.scoreA = 0; state.scoreB = 0;
+  scoreboard();
+}
+
+function resetAll() {
+  state.scoreA = 0; state.scoreB = 0;
+  state.gamesA = 0; state.gamesB = 0;
+  state.setsA = 0; state.setsB = 0;
+  scoreboard();
+}
+
+// =================== BADGES PAGE ===================
+function badges() {
+  const c = document.getElementById('content');
+  c.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Badges</div>
+      <div class="page-sub">${state.badges.size}/${BADGES.length} earned — keep exploring to unlock more</div>
+    </div>
+    <div class="badges-grid">
+      ${BADGES.map(b => {
+        const earned = state.badges.has(b.id);
+        return `
+          <div class="badge-card ${earned ? 'earned' : 'locked-badge'}">
+            <div class="badge-icon">${b.icon}</div>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-desc">${b.desc}</div>
+            ${earned ? '<div class="badge-earned-tag">✓ EARNED</div>' : '<div class="badge-earned-tag">🔒 Locked</div>'}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+// =================== PERSIST ===================
+function saveState() {
+  const s = {
+    xp: state.xp, level: state.level,
+    explored: [...state.explored],
+    quizCorrect: state.quizCorrect, quizTotal: state.quizTotal,
+    badges: [...state.badges],
+    activity: state.activity,
+    streakCount: state.streakCount,
+    setsA: state.setsA, setsB: state.setsB,
+    gamesA: state.gamesA, gamesB: state.gamesB,
+    courtInfoShown: [...state.courtInfoShown],
+  };
+  try { localStorage.setItem('padelAcademy', JSON.stringify(s)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('padelAcademy');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    state.xp = s.xp || 0;
+    state.level = s.level || 1;
+    state.explored = new Set(s.explored || []);
+    state.quizCorrect = s.quizCorrect || 0;
+    state.quizTotal = s.quizTotal || 0;
+    state.badges = new Set(s.badges || []);
+    state.activity = s.activity || [];
+    state.streakCount = s.streakCount || 0;
+    state.setsA = s.setsA || 0; state.setsB = s.setsB || 0;
+    state.gamesA = s.gamesA || 0; state.gamesB = s.gamesB || 0;
+    state.courtInfoShown = new Set(s.courtInfoShown || []);
+  } catch(e) {}
+}
+
+// =================== INIT ===================
+loadState();
+updateHeader();
+showPage('home');
+</script>
+</body>
+</html>
